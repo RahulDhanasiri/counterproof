@@ -24,6 +24,8 @@ files = ["src", "tests", "adapters", "examples"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests of adapters and examples import them from the repository root.
+pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
 markers = ["stats: statistical tests with fixed seeds and many replications"]
 
