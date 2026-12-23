@@ -35,7 +35,7 @@ Reject a record when:
 - the chosen action is not in the options, or has propensity 0
 - `policy_version` is missing
 
-**OutcomeEvent:** `record_id`, `metric`, `value`, `observed_at`, `source` (`human`, `grader` or `system`), `grader_version` (required for graders). Outcomes arrive late, so they are separate events. A correction is a new event, never an overwrite. An outcome counts for a decision only if `observed_at` falls inside the outcome window that starts at `decided_at`.
+**OutcomeEvent:** `record_id`, `metric`, `value`, `observed_at`, `source` (`human`, `grader` or `system`), `grader_version` (required for graders). Outcomes arrive late, so they are separate events. A correction is a new event, never an overwrite. Among events that match the plan's source and grader version, the one with the highest sequence number at the data cutoff counts. An outcome counts for a decision only if `observed_at` falls inside the outcome window that starts at `decided_at`.
 
 **Store:** a `DecisionLog` protocol with a SQLite implementation. Database triggers block UPDATE and DELETE.
 
@@ -95,7 +95,7 @@ Effective sample size alone is not enough. In a prototype where the new policy p
 
 ## 6. Verdicts
 
-An **AnalysisPlan** is registered and hashed before outcomes are read: baseline version, candidate version, the candidate's training cutoff (for logged evidence), primary metric and direction, smallest difference that matters (`margin`), guardrail metrics with their own directions and margins, alpha, outcome window and number of looks. Changing a plan creates a new plan.
+An **AnalysisPlan** is registered and hashed before outcomes are read: baseline version, candidate version, the candidate's training cutoff (for logged evidence), primary metric and direction, smallest difference that matters (`margin`), guardrail metrics with their own directions and margins, the outcome source (and grader version) that counts for each metric, alpha, outcome window and number of looks. Changing a plan creates a new plan.
 
 With interval [L, U] for the improvement in the primary metric, apply in order:
 1. `EQUIVALENT` if L > -margin and U < margin
@@ -166,9 +166,10 @@ Coverage is measured with refusals switched off, over all replications: the test
 
 **M5. Real data: Open Bandit**
 - Adapter in `adapters/open_bandit`, using the small sample in the `obd/` folder of github.com/st-tech/zr-obp. Download it with a pinned checksum and do not commit it. Report the data's license terms before using it.
-- Two policies ran side by side there, so the answer can be checked: use the Thompson Sampling logs to estimate the uniform random policy, then compare with the random policy's own logs. The random logs' average is also an estimate, so compare using both intervals.
+- Two policies ran side by side there, so the answer can be checked: use the Thompson Sampling logs to estimate the uniform random policy, then compare with the random policy's own logs. The random logs' average is also an estimate, so compare using both intervals, and report the interval for the difference between the two, which is the one that decides agreement.
 - That dataset records only the chosen item's propensity, so its records are partial (sections 3 and 4). Do not fill in the rest.
 - The data appears to have no user ID. Do not invent one: leave `unit_id` empty, treat each record as its own cluster and state that intervals cannot be clustered by user.
+- The sample shows several items at once. Lists stay out of scope: treat each position as its own decision and state in the output that this assumes positions do not affect each other.
 - *Proof:* one command prints estimate, interval, on-policy value and diagnostics. Clicks are rare, so a wide interval or a refusal is an acceptable result. Report whatever comes out.
 
 **M6. Gate and end-to-end demo**
