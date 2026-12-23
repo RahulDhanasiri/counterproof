@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-`counterproof` is a Python library that answers one question: did a change to an agent or policy cause better outcomes, and how sure are we? `SPEC.md` is the source of truth. Read it before any task.
+`gainproof` is a Python library that answers one question: did a change to an agent or policy cause better outcomes, and how sure are we? `SPEC.md` is the source of truth. Read it before any task.
 
 ## Commands
 
@@ -11,8 +11,8 @@
 
 ## Hard rules
 
-1. **The core knows no domain.** Nothing under `src/counterproof/` may import from `adapters/` or `examples/`, or mention freight, credit, clicks or any other domain. import-linter enforces the imports.
-2. **Use logged propensities only.** Never estimate, recompute or default a missing propensity. Reject the record.
+1. **The core knows no domain.** Nothing under `src/gainproof/` may import from `adapters/` or `examples/`, or mention freight, credit, clicks or any other domain. import-linter enforces the imports.
+2. **Use logged propensities only.** Never estimate, recompute or default a missing propensity. Reject a record that lacks the chosen action's propensity. A record with only that one is accepted only when it is marked partial (SPEC section 3).
 3. **Refuse rather than guess.** When a check in SPEC section 5 fails, return `INCONCLUSIVE` with the reason and the number that failed. Never return a bare estimate.
 4. **History is append-only.** No update or delete path for decisions, outcomes, plans or verdicts.
 5. **Tests decide, and you do not move them.** Never loosen a threshold, change a seed, shrink a replication count, skip a test or add a retry to get to green. If a threshold looks wrong, stop and show the evidence.
